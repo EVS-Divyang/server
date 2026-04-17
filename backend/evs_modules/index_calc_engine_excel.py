@@ -27,7 +27,10 @@ def daily_index_job(ticker,run_dt,config_data,
         base_date_flag = False
         
     if run_dt in holidays:
-        yield f"{ticker} is on holiday for {run_dt.strftime('%Y-%m-%d')}" 
+        #yield f"{ticker} is on holiday for {run_dt.strftime('%Y-%m-%d')}"
+        pass
+        
+         
     else:
         funding_cst = 0
         composite_df = pd.DataFrame()
@@ -66,7 +69,7 @@ def daily_index_job(ticker,run_dt,config_data,
         evs_index_engine.master_data["option_pnl"] = MTM
         vega_pnl = vega_pnl*evs_index_engine.cfg['UNDRLYNG_STRAT_OPI']
         evs_index_engine.master_data["vega_pnl"] = vega_pnl
-        yield f"Index is calculating for {evs_index_engine.run_dt}"
+        #yield f"Index is calculating for {evs_index_engine.run_dt}"
         if base_date_flag:
             evs_index_engine.master_data["idx_level"] = 100
         else:
@@ -101,8 +104,17 @@ def run_index_generator():
         Twap_data = pd.read_excel(BASE_DIR / f"{config_data['Data']}",sheet_name = "Twap")
         Futures_settle_data = pd.read_excel(BASE_DIR / f"{config_data['Data']}",sheet_name = "Future_Price")
 
-        for run_dt in (_date_range):
-            yield from daily_index_job(ticker,run_dt,config_data, 
-                            Option_price_data,int_rate_data,Ref_und_price_data,Settle_Und_price_data,Futures_expiry_data,Twap_data,Futures_settle_data,upload_db )
+        current_month = None
+        for run_dt in _date_range:
+            # check if we’ve entered a new month
+            if current_month != run_dt.month:
+                current_month = run_dt.month
+                yield f"Index is calculating for {run_dt.strftime('%B, %Y')}"
+
+            #yeild
+            daily_index_job(ticker,run_dt,config_data,Option_price_data,int_rate_data,Ref_und_price_data,Settle_Und_price_data,Futures_expiry_data,Twap_data,Futures_settle_data,upload_db )
         
         yield f"DONE"
+        
+        
+

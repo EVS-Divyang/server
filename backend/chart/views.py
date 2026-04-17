@@ -10,8 +10,6 @@ import os
 import pandas as pd
 
 class ChartLogic(APIView):
-   
-    permission_classes=[IsAuthenticated]
 
 
     def get(self, request):
